@@ -1,0 +1,12 @@
+# Please see https://amplificapital.atlassian.net/wiki/spaces/ihub/pages/2108096519/Services+Configuration to configure the application properly.
+#
+# Make sure at least empty secrets field is added in https://github.com/gojoko-marketing/gojokoDevOps/blob/main/mosaic/uat/app_roles.yaml
+# so proper roles are automatically created
+#
+# Make sure at least empty secrets with /mosaic/secrets/${ENVIRONMENT}/apps/${spring.application.name} path exist in AWS Secrets Manager
+# so Spring can load them at startup
+spring:
+  config:
+    import:
+      - aws-parameterstore:/mosaic/params/${ENVIRONMENT}/apps/default
+      - aws-parameterstore:/mosaic/params/${ENVIRONMENT}/apps/${spring.application.name}

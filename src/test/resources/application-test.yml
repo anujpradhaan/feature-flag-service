@@ -1,0 +1,8 @@
+spring:
+  cloud:
+    aws:
+      dynamodb:
+        table-prefix: mosaic-test-
+amazon:
+  dynamodb:
+    endpoint: http://127.0.0.1:56618

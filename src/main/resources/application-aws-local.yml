@@ -1,0 +1,7 @@
+# Development-specific configuration for local development
+# typically DB configuration, logging, local connections, etc.
+
+
+amazon:
+  dynamodb:
+    endpoint: changeme

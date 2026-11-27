@@ -1,0 +1,8 @@
+changeLogFile: src/main/resources/db/changelog-master.xml
+driver: com.mysql.cj.jdbc.Driver
+url: jdbc:mysql://127.0.0.1:3306/feature_flag_service
+defaultSchemaName: feature_flag_service
+username: root
+password: password
+referenceDriver: liquibase.ext.hibernate.database.connection.HibernateDriver
+referenceUrl: hibernate:spring:uk.co.gojoko.mosaic.featureflag.entity?dialect=org.hibernate.dialect.MySQLDialect&hibernate.physical_naming_strategy=org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy

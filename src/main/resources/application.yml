@@ -1,0 +1,33 @@
+# Please put ALL APPLICATION Properties here
+# They might be empty or configured from AWS, however, all propertiest must be listed here
+server:
+  servlet:
+    context-path: /${spring.application.name}
+spring:
+  application:
+    name: feature-flag-service
+  profiles:
+    active:
+      - aws
+      - aws-local
+  cloud:
+    aws:
+      dynamodb:
+        # Table name is resolved from entity class name, prefix will be the environment e.g. "mosaic-uat"
+        table-prefix: ${ENVIRONMENT}-
+amazon:
+  dynamodb:
+    endpoint: #AWS
+
+management:
+  endpoints:
+    jmx:
+      exposure:
+        include:
+          - health
+          - info
+    web:
+      exposure:
+        include:
+          - health
+          - info
