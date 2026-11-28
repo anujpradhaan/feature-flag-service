@@ -7,7 +7,7 @@ permissions:
   contents: read
   pull-requests: read
 engine: gemini
-model: gemini-2.5-pro
+model: gemini-3.8-flash
 max-turns: 20
 tools:
   github:

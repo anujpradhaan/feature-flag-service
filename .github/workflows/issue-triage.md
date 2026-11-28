@@ -8,7 +8,7 @@ permissions:
   contents: read
   issues: read
 engine: gemini
-model: gemini-2.5-flash
+model: gemini-3.8-flash
 max-turns: 5
 tools:
   github:
