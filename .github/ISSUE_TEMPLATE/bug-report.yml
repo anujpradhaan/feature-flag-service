@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a defect with reproduction steps and expected behavior
+title: "[bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Description
+      description: What is failing or behaving unexpectedly?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps / Test Case to Reproduce
+      description: How can this be reproduced locally or in CI?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should happen instead?
+    validations:
+      required: true

@@ -14,19 +14,19 @@ import org.springframework.stereotype.Service;
 import uk.co.gojoko.mosaic.featureflag.entity.EnabledFeatureFlagCounter;
 import uk.co.gojoko.mosaic.featureflag.entity.FeatureFlag;
 import uk.co.gojoko.mosaic.featureflag.entity.PercentageBasedRollout;
+import uk.co.gojoko.mosaic.featureflag.exception.BadRequestException;
+import uk.co.gojoko.mosaic.featureflag.exception.NotFoundException;
 import uk.co.gojoko.mosaic.featureflag.mapper.FeatureFlagRequestMapper;
 import uk.co.gojoko.mosaic.featureflag.mapper.FilterMapper;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagCheckRequest;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagResponse;
+import uk.co.gojoko.mosaic.featureflag.model.UpdateFeatureFlagRequest;
 import uk.co.gojoko.mosaic.featureflag.repository.EnabledFeatureFlagCounterRepository;
 import uk.co.gojoko.mosaic.featureflag.repository.FeatureFlagRepository;
 import uk.co.gojoko.mosaic.featureflag.repository.PercentageBasedCounterRepository;
 import uk.co.gojoko.mosaic.featureflag.repository.PercentageBasedRolloutRepository;
 import uk.co.gojoko.mosaic.featureflag.strategy.FeatureStrategy;
-import uk.co.gojoko.mosaic.framework.restcommon.exception.BadRequestException;
-import uk.co.gojoko.mosaic.framework.restcommon.exception.NotFoundException;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagCheckRequest;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagResponse;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureType;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.UpdateFeatureFlagRequest;
+import uk.co.gojoko.mosaic.featureflag.types.FeatureType;
 
 @Service
 @RequiredArgsConstructor
@@ -40,10 +40,8 @@ public class FeatureFlagService {
   private final FilterMapper filterMapper;
   private final Map<String, FeatureStrategy> featureStrategyMap;
 
-  public uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag
-      createFeatureFlag(
-          uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag
-              createFeatureFlag) {
+  public uk.co.gojoko.mosaic.featureflag.model.FeatureFlag createFeatureFlag(
+      uk.co.gojoko.mosaic.featureflag.model.FeatureFlag createFeatureFlag) {
 
     if (!isNull(featureFlagRepository.get(createFeatureFlag.getFeatureFlagKey()))) {
       throw new BadRequestException(
@@ -219,9 +217,13 @@ public class FeatureFlagService {
     return featureFlag;
   }
 
-  public uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag
-      getFeatureFlagDetails(String featureFlagKey) {
+  public uk.co.gojoko.mosaic.featureflag.model.FeatureFlag getFeatureFlagDetails(
+      String featureFlagKey) {
     var featureFlag = featureFlagRepository.get(featureFlagKey);
+    if (isNull(featureFlag)) {
+      throw new NotFoundException(
+          "Feature flag with featureFlagKey=%s does not exist".formatted(featureFlagKey));
+    }
     var featureFlagResponse = featureFlagRequestMapper.mapToApiModel(featureFlag);
 
     var enabledFeatureFlagCounter = enabledFeatureFlagCounterRepository.get(featureFlagKey);
@@ -234,11 +236,6 @@ public class FeatureFlagService {
         enabledFeatureFlagCounter
             .map(enabledCounter -> BigDecimal.valueOf(enabledCounter.getMaxEnabledCount()))
             .orElse(null));
-
-    if (isNull(featureFlag)) {
-      throw new NotFoundException(
-          "Feature flag with featureFlagKey=%s does not exist".formatted(featureFlagKey));
-    }
 
     return featureFlagResponse;
   }

@@ -22,10 +22,10 @@ import uk.co.gojoko.mosaic.featureflag.entity.Filter;
 import uk.co.gojoko.mosaic.featureflag.repository.EnabledFeatureFlagCounterRepository;
 import uk.co.gojoko.mosaic.featureflag.repository.FeatureFlagRepository;
 import uk.co.gojoko.mosaic.featureflag.types.FeatureType;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.DeviceFilter;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagCheckRequest;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagResponse;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.SearchFilter;
+import uk.co.gojoko.mosaic.featureflag.model.DeviceFilter;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagCheckRequest;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagResponse;
+import uk.co.gojoko.mosaic.featureflag.model.SearchFilter;
 
 public class FeatureFlagToggleTest extends IntegrationTest {
 

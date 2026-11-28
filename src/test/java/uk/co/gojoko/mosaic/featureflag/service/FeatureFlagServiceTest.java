@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static uk.co.gojoko.mosaic.featureflag.service.PercentageBasedTestScenarios.NegativeScenarios.getTestScenariosFoUnSupportedAppVersion;
-import static uk.co.gojoko.mosaic.featureflag.service.PercentageBasedTestScenarios.NegativeScenarios.getTestScenariosForDifferentBalanceSheet;
 import static uk.co.gojoko.mosaic.featureflag.service.PercentageBasedTestScenarios.NegativeScenarios.getTestScenariosForDifferentLocation;
 import static uk.co.gojoko.mosaic.featureflag.service.PercentageBasedTestScenarios.NegativeScenarios.testScenariosForDifferentDeviceId;
 import static uk.co.gojoko.mosaic.featureflag.service.PercentageBasedTestScenarios.NegativeScenarios.testScenariosForSameDeviceIdAndTypeButDifferentBrowser;
@@ -47,10 +46,10 @@ import uk.co.gojoko.mosaic.featureflag.repository.PercentageBasedCounterReposito
 import uk.co.gojoko.mosaic.featureflag.repository.PercentageBasedRolloutRepository;
 import uk.co.gojoko.mosaic.featureflag.strategy.PercentageBasedRolloutStrategy;
 import uk.co.gojoko.mosaic.featureflag.types.FeatureType;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.DeviceFilter;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagCheckRequest;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.SearchFilter;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.UpdateFeatureFlagRequest;
+import uk.co.gojoko.mosaic.featureflag.model.DeviceFilter;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagCheckRequest;
+import uk.co.gojoko.mosaic.featureflag.model.SearchFilter;
+import uk.co.gojoko.mosaic.featureflag.model.UpdateFeatureFlagRequest;
 
 class FeatureFlagServiceTest extends IntegrationTest {
 
@@ -402,7 +401,6 @@ class FeatureFlagServiceTest extends IntegrationTest {
               testScenariosForDifferentDeviceId(),
               testScenariosForSameDeviceIdAndTypeButDifferentBrowser(),
               getTestScenariosForDifferentLocation(),
-              getTestScenariosForDifferentBalanceSheet(),
               getTestScenariosFoUnSupportedAppVersion())
           .flatMap(Function.identity());
     }
@@ -526,10 +524,7 @@ class FeatureFlagServiceTest extends IntegrationTest {
     // Assert
     assertNotNull(featureFlagDetails);
     assertEquals(featureFlagKey, featureFlagDetails.getFeatureFlagKey());
-    assertEquals(
-        uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureType
-            .PERCENTAGE_BASED_ROLLOUT,
-        featureFlagDetails.getFeatureType());
+    assertEquals(FeatureType.PERCENTAGE_BASED_ROLLOUT, featureFlagDetails.getFeatureType());
     assertEquals(BigDecimal.valueOf(0.5), featureFlagDetails.getPercentageValue());
     assertEquals(BigDecimal.valueOf(100), featureFlagDetails.getMaxEnabledCount());
     assertTrue(featureFlagDetails.getValid());
@@ -555,9 +550,7 @@ class FeatureFlagServiceTest extends IntegrationTest {
     // Assert
     assertNotNull(featureFlagDetails);
     assertEquals(featureFlagKey, featureFlagDetails.getFeatureFlagKey());
-    assertEquals(
-        uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureType.TOGGLE,
-        featureFlagDetails.getFeatureType());
+    assertEquals(FeatureType.TOGGLE, featureFlagDetails.getFeatureType());
     assertNull(featureFlagDetails.getPercentageValue());
     assertNull(featureFlagDetails.getMaxEnabledCount());
     assertTrue(featureFlagDetails.getValid());
@@ -577,16 +570,13 @@ class FeatureFlagServiceTest extends IntegrationTest {
             .build());
 
     Filter entityFilter =
-        FeatureFlagTestData.getFilter(
-            Device.builder().deviceType("deviceType").build(), null, null, null);
+        FeatureFlagTestData.getFilter(Device.builder().deviceType("deviceType").build(), null, null);
 
-    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.Filter apiFilter =
-        new uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.Filter()
-            .balanceSheetMap(null)
+    uk.co.gojoko.mosaic.featureflag.model.Filter apiFilter =
+        new uk.co.gojoko.mosaic.featureflag.model.Filter()
             .devices(
                 List.of(
-                    new uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.Device()
-                        .deviceType("deviceType")));
+                    new uk.co.gojoko.mosaic.featureflag.model.Device().deviceType("deviceType")));
 
     UpdateFeatureFlagRequest updateFeatureFlagRequest =
         new UpdateFeatureFlagRequest()

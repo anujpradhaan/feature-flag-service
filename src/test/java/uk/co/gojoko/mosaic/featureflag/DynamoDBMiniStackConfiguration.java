@@ -1,9 +1,7 @@
 package uk.co.gojoko.mosaic.featureflag;
 
-import static org.testcontainers.containers.localstack.LocalStackContainer.Service.DYNAMODB;
-
 import jakarta.annotation.PostConstruct;
-import java.io.IOException;
+import java.net.URI;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -11,7 +9,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.localstack.LocalStackContainer;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -30,49 +29,60 @@ import uk.co.gojoko.mosaic.featureflag.entity.PercentageBasedRollout;
 @Testcontainers
 @Log4j2
 @RequiredArgsConstructor
-public class DynamoDBLocalStackConfiguration {
+public class DynamoDBMiniStackConfiguration {
+
+  private static final int MINISTACK_PORT = 4566;
+  private static final String REGION = "us-east-1";
+  private static final String ACCESS_KEY = "test";
+  private static final String SECRET_KEY = "test";
+
   @Container
-  public static LocalStackContainer localStackContainer =
-      new LocalStackContainer(DockerImageName.parse("localstack/localstack"))
-          .withServices(DYNAMODB);
+  public static GenericContainer<?> miniStackContainer =
+      new GenericContainer<>(DockerImageName.parse("ministackorg/ministack"))
+          .withExposedPorts(MINISTACK_PORT)
+          .waitingFor(Wait.forListeningPort());
+
+  private static URI getEndpoint() {
+    return URI.create(
+        "http://"
+            + miniStackContainer.getHost()
+            + ":"
+            + miniStackContainer.getMappedPort(MINISTACK_PORT));
+  }
 
   @PostConstruct
-  void init() throws IOException, InterruptedException {
-    localStackContainer.start();
+  void init() {
+    miniStackContainer.start();
     log.info(
-        "started local stack dynamodb container with endpoint=[{}] REGION=[{}]",
-        localStackContainer.getEndpoint(),
-        localStackContainer.getRegion());
+        "started ministack container with endpoint=[{}] REGION=[{}]",
+        getEndpoint(),
+        REGION);
   }
 
   @DynamicPropertySource
-  public void overrideProperties(DynamicPropertyRegistry registry) {
-    registry.add("amazon.dynamodb.endpoint", () -> localStackContainer.getEndpoint());
-    registry.add("spring.cloud.aws.region.static", () -> localStackContainer.getRegion());
-    registry.add(
-        "spring.cloud.aws.credentials.access-key", () -> localStackContainer.getAccessKey());
-    registry.add(
-        "spring.cloud.aws.credentials.secret-key", () -> localStackContainer.getSecretKey());
+  public static void overrideProperties(DynamicPropertyRegistry registry) {
+    registry.add("amazon.dynamodb.endpoint", DynamoDBMiniStackConfiguration::getEndpoint);
+    registry.add("spring.cloud.aws.region.static", () -> REGION);
+    registry.add("spring.cloud.aws.credentials.access-key", () -> ACCESS_KEY);
+    registry.add("spring.cloud.aws.credentials.secret-key", () -> SECRET_KEY);
   }
 
   @Bean
   @Primary
-  public DynamoDbClient getLocalStackDynamoDbClient() {
+  public DynamoDbClient getMiniStackDynamoDbClient() {
     return DynamoDbClient.builder()
-        .endpointOverride(localStackContainer.getEndpoint())
+        .endpointOverride(getEndpoint())
         .credentialsProvider(
-            StaticCredentialsProvider.create(
-                AwsBasicCredentials.create(
-                    localStackContainer.getAccessKey(), localStackContainer.getSecretKey())))
-        .region(Region.of(localStackContainer.getRegion()))
+            StaticCredentialsProvider.create(AwsBasicCredentials.create(ACCESS_KEY, SECRET_KEY)))
+        .region(Region.of(REGION))
         .build();
   }
 
   @Bean
   @Primary
-  public DynamoDbEnhancedClient getLocalStackDynamoDbEnhancedClient() {
+  public DynamoDbEnhancedClient getMiniStackDynamoDbEnhancedClient() {
     var enhancedClient =
-        DynamoDbEnhancedClient.builder().dynamoDbClient(getLocalStackDynamoDbClient()).build();
+        DynamoDbEnhancedClient.builder().dynamoDbClient(getMiniStackDynamoDbClient()).build();
     var featureFlagDynamoDbTable =
         enhancedClient.table("mosaic-test-feature_flag", TableSchema.fromBean(FeatureFlag.class));
     featureFlagDynamoDbTable.createTable();
