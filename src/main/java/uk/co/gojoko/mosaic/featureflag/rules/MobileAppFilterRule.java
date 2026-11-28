@@ -6,7 +6,7 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import org.springframework.stereotype.Component;
 import uk.co.gojoko.mosaic.featureflag.entity.MobileApp;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.MobileAppFilter;
+import uk.co.gojoko.mosaic.featureflag.model.MobileAppFilter;
 
 @Component
 @Log4j2

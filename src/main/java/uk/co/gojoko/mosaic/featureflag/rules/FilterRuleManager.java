@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import uk.co.gojoko.mosaic.featureflag.entity.FeatureFlag;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagCheckRequest;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagCheckRequest;
 
 @Component
 @RequiredArgsConstructor
@@ -19,7 +19,6 @@ import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.Feature
 public class FilterRuleManager {
 
   private final DeviceFilterRule deviceFilterRule;
-  private final BalanceSheetFilterRule balanceSheetFilterRule;
   private final LocationFilterRule locationFilterRule;
   private final MobileAppFilterRule mobileAppFilterRule;
 
@@ -38,12 +37,10 @@ public class FilterRuleManager {
 
     // Refactor them into a single class so that its unit testable.
     var searchCountry = featureFlagCheckRequest.getSearchFilter().getCountry();
-    var searchBalanceSheet = featureFlagCheckRequest.getSearchFilter().getBalanceSheet();
     var searchMobileAppFilter = featureFlagCheckRequest.getSearchFilter().getMobileAppFilter();
 
     var featureFlagKey = featureFlagEntity.getFeatureFlagKey();
     var locationInFeatureFlag = featureFlagEntity.getFilter().getLocation();
-    var balanceSheetsInFeatureFlag = featureFlagEntity.getFilter().getBalanceSheetMap();
     var mobileAppInFeatureFlag = featureFlagEntity.getFilter().getMobileApp();
 
     CompletableFuture<Boolean> deviceFilterFuture =
@@ -57,22 +54,13 @@ public class FilterRuleManager {
     CompletableFuture<Boolean> countryFilterFuture =
         supplyAsync(
             () -> locationFilterRule.match(featureFlagKey, searchCountry, locationInFeatureFlag));
-    CompletableFuture<Boolean> balanceSheetFilterFuture =
-        supplyAsync(
-            () ->
-                balanceSheetFilterRule.match(
-                    featureFlagKey, searchBalanceSheet, balanceSheetsInFeatureFlag));
     CompletableFuture<Boolean> mobileAppFilterFuture =
         supplyAsync(
             () ->
                 mobileAppFilterRule.match(
                     featureFlagKey, searchMobileAppFilter, mobileAppInFeatureFlag));
 
-    return Stream.of(
-            deviceFilterFuture,
-            countryFilterFuture,
-            balanceSheetFilterFuture,
-            mobileAppFilterFuture)
+    return Stream.of(deviceFilterFuture, countryFilterFuture, mobileAppFilterFuture)
         .map(CompletableFuture::join)
         .allMatch(Boolean.TRUE::equals);
   }

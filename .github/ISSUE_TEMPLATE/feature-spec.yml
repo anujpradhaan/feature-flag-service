@@ -1,0 +1,37 @@
+name: Feature / Task Spec
+description: Structured specification for human or agentic implementation
+title: "[feat]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Provide clear requirements and acceptance criteria so an engineer or agentic workflow can implement and verify this task.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal & Context
+      description: What should be built or changed, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Bullet list of concrete, testable outcomes.
+      placeholder: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification
+      description: Commands or checks expected to pass (e.g., `mvn test`).
+      value: "`mvn -B test` passes"
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints / Out of Scope
+      description: Any files, dependencies, or behaviors to avoid.

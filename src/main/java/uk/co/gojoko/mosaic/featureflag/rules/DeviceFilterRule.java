@@ -8,7 +8,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import uk.co.gojoko.mosaic.featureflag.entity.Device;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.DeviceFilter;
+import uk.co.gojoko.mosaic.featureflag.model.DeviceFilter;
 
 @Component
 @Log4j2

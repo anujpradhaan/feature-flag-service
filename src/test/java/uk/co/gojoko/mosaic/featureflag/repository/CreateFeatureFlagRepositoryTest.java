@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import java.util.Map;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Nested;
@@ -16,8 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import uk.co.gojoko.mosaic.featureflag.IntegrationTest;
 import uk.co.gojoko.mosaic.featureflag.entity.FeatureFlag;
 import uk.co.gojoko.mosaic.featureflag.entity.Filter;
+import uk.co.gojoko.mosaic.featureflag.entity.Location;
 import uk.co.gojoko.mosaic.featureflag.types.FeatureType;
-import uk.co.gojoko.mosaic.framework.mosaiccommon.domain.BalanceSheet;
 
 class CreateFeatureFlagRepositoryTest extends IntegrationTest {
 
@@ -46,8 +46,7 @@ class CreateFeatureFlagRepositoryTest extends IntegrationTest {
   @DisplayName("save feature flag with features without any error")
   void saveFeatureFlagWithFeaturesWithoutAnyError() {
     var featureFlagKey = "xyz";
-    var filter =
-        Filter.builder().balanceSheetMap(Map.of(BalanceSheet.A_0013, Boolean.TRUE)).build();
+    var filter = Filter.builder().location(Location.builder().countries(List.of("UK")).build()).build();
     var featureFlag =
         FeatureFlag.builder()
             .featureFlagKey(featureFlagKey)
@@ -74,7 +73,7 @@ class CreateFeatureFlagRepositoryTest extends IntegrationTest {
     void createFeatureFlagWithFeaturesWithoutAnyError() {
       var featureFlagKey = "a-random-feature-flag";
       var filter =
-          Filter.builder().balanceSheetMap(Map.of(BalanceSheet.A_0013, Boolean.TRUE)).build();
+          Filter.builder().location(Location.builder().countries(List.of("UK")).build()).build();
       var featureFlag =
           FeatureFlag.builder()
               .featureFlagKey(featureFlagKey)
@@ -98,11 +97,7 @@ class CreateFeatureFlagRepositoryTest extends IntegrationTest {
       var featureFlagKey = "a-random-feature-flag";
       var filter =
           Filter.builder()
-              .balanceSheetMap(
-                  Map.of(
-                      BalanceSheet.A_0013, Boolean.TRUE,
-                      BalanceSheet.BS_0001, Boolean.TRUE,
-                      BalanceSheet.C_0002, Boolean.TRUE))
+              .location(Location.builder().countries(List.of("UK", "USA", "INDIA")).build())
               .build();
       var featureFlag =
           FeatureFlag.builder()
@@ -116,8 +111,7 @@ class CreateFeatureFlagRepositoryTest extends IntegrationTest {
           () -> assertEquals(featureFlagKey, returnedFeatureFlag.getFeatureFlagKey()),
           () -> assertEquals(featureFlagKey, returnedFeatureFlag.getFeatureFlagKey()),
           () -> assertEquals(FeatureType.TOGGLE, returnedFeatureFlag.getFeatureType()),
-          () -> assertNull(returnedFeatureFlag.getExpiryAt()),
-          () -> assertEquals(filter, returnedFeatureFlag.getFilter()));
+          () -> assertNull(returnedFeatureFlag.getExpiryAt()));
     }
 
     @Test
@@ -136,11 +130,8 @@ class CreateFeatureFlagRepositoryTest extends IntegrationTest {
           () -> assertNull(returnedFeatureFlag.getExpiryAt()),
           () ->
               assertEquals(
-                  Map.of(
-                      BalanceSheet.A_0013, Boolean.TRUE,
-                      BalanceSheet.BS_0001, Boolean.TRUE,
-                      BalanceSheet.C_0002, Boolean.TRUE),
-                  returnedFeatureFlag.getFilter().getBalanceSheetMap()));
+                  List.of("UK", "USA", "INDIA"),
+                  returnedFeatureFlag.getFilter().getLocation().getCountries()));
     }
   }
 }

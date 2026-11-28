@@ -1,51 +1,61 @@
 package uk.co.gojoko.mosaic.featureflag.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.co.gojoko.mosaic.featureflag.mapper.FeatureFlagRequestMapper;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlag;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagCheckRequest;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagResponse;
+import uk.co.gojoko.mosaic.featureflag.model.UpdateFeatureFlagRequest;
 import uk.co.gojoko.mosaic.featureflag.service.FeatureFlagService;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.FeatureFlagApi;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagCheckRequest;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagResponse;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.UpdateFeatureFlagRequest;
 
 @RestController
+@RequestMapping("/v0/feature-flag")
 @RequiredArgsConstructor
-public class FeatureFlagController implements FeatureFlagApi {
+public class FeatureFlagController {
 
   private final FeatureFlagService featureFlagService;
   private final FeatureFlagRequestMapper featureFlagRequestMapper;
 
-  @Override
-  public ResponseEntity<FeatureFlag> createFeatureFlag(FeatureFlag createFeatureFlag) {
+  @PostMapping
+  public ResponseEntity<FeatureFlag> createFeatureFlag(
+      @Valid @RequestBody FeatureFlag createFeatureFlag) {
     return ResponseEntity.ok(featureFlagService.createFeatureFlag(createFeatureFlag));
   }
 
-  @Override
+  @PostMapping("/check")
   public ResponseEntity<FeatureFlagResponse> checkFeatureFlag(
-      FeatureFlagCheckRequest featureFlagCheckRequest) {
+      @Valid @RequestBody FeatureFlagCheckRequest featureFlagCheckRequest) {
     return ResponseEntity.ok(featureFlagService.getFeatureFlagResponse(featureFlagCheckRequest));
   }
 
-  @Override
+  @PatchMapping("/{featureFlagKey}")
   public ResponseEntity<FeatureFlag> updateFeatureFlag(
-      String featureFlagKey, UpdateFeatureFlagRequest updateFeatureFlagRequest) {
+      @PathVariable String featureFlagKey,
+      @Valid @RequestBody UpdateFeatureFlagRequest updateFeatureFlagRequest) {
     return ResponseEntity.ok(
         featureFlagRequestMapper.mapToApiModel(
             featureFlagService.updateFeatureFlag(featureFlagKey, updateFeatureFlagRequest)));
   }
 
-  @Override
-  public ResponseEntity<Void> deleteFeatureFlag(String featureFlagKey) {
+  @DeleteMapping("/{featureFlagKey}")
+  public ResponseEntity<Void> deleteFeatureFlag(@PathVariable String featureFlagKey) {
     featureFlagService.deleteFeatureFlag(featureFlagKey);
     return new ResponseEntity<>(HttpStatus.OK);
   }
 
-  @Override
-  public ResponseEntity<FeatureFlag> getFeatureFlag(String featureFlagKey) {
+  @GetMapping("/{featureFlagKey}")
+  public ResponseEntity<FeatureFlag> getFeatureFlag(@PathVariable String featureFlagKey) {
     return ResponseEntity.ok(featureFlagService.getFeatureFlagDetails(featureFlagKey));
   }
 }

@@ -1,15 +1,13 @@
 package uk.co.gojoko.mosaic.featureflag.service;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.params.provider.Arguments;
 import uk.co.gojoko.mosaic.featureflag.entity.Filter;
-import uk.co.gojoko.mosaic.framework.mosaiccommon.domain.BalanceSheet;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.MobileAppFilter;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.SearchFilter;
+import uk.co.gojoko.mosaic.featureflag.model.MobileAppFilter;
+import uk.co.gojoko.mosaic.featureflag.model.SearchFilter;
 
 class PercentageBasedTestScenarios {
 
@@ -29,11 +27,11 @@ class PercentageBasedTestScenarios {
     static Stream<Arguments> getDeviceIdFilterTestScenarios() {
       var deviceId = UUID.randomUUID().toString();
       var device = FeatureFlagTestData.getDevice(null, List.of(deviceId), null);
-      var deviceIdFilter = FeatureFlagTestData.getFilter(device, null, null, null);
+      var deviceIdFilter = FeatureFlagTestData.getFilter(device, null, null);
 
       var searchDeviceFilter = FeatureFlagTestData.getSearchDeviceFilter(deviceId, null, null);
       var searchFilterWithDevice =
-          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, null, null);
+          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, null);
 
       var featureFlagKeys =
           List.of(
@@ -52,12 +50,12 @@ class PercentageBasedTestScenarios {
       var deviceType = "android";
       var browser = "chrome";
       var device = FeatureFlagTestData.getDevice(deviceType, List.of(deviceId), List.of(browser));
-      var deviceIdFilter = FeatureFlagTestData.getFilter(device, null, null, null);
+      var deviceIdFilter = FeatureFlagTestData.getFilter(device, null, null);
 
       var searchDeviceFilter =
           FeatureFlagTestData.getSearchDeviceFilter(deviceId, deviceType, browser);
       var searchFilterWithDevice =
-          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, null, null);
+          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, null);
 
       var featureFlagKeys =
           List.of(
@@ -82,11 +80,9 @@ class PercentageBasedTestScenarios {
       var device = FeatureFlagTestData.getDevice(deviceType, List.of(deviceId), List.of(browser));
       var location = FeatureFlagTestData.getLocation(List.of("UK", "USA", "INDIA"));
       var mobileApp = FeatureFlagTestData.getMobileApp("1.2.1");
-      var deviceIdFilter =
-          FeatureFlagTestData.getFilter(
-              device, Map.of(BalanceSheet.A_0013, Boolean.TRUE), location, mobileApp);
+      var deviceIdFilter = FeatureFlagTestData.getFilter(device, location, mobileApp);
 
-      var searchFilterWithDevice = FeatureFlagTestData.getSearchFilter(null, null, null, null);
+      var searchFilterWithDevice = FeatureFlagTestData.getSearchFilter(null, null, null);
 
       var featureFlagKeys =
           List.of(
@@ -106,13 +102,13 @@ class PercentageBasedTestScenarios {
     static Stream<Arguments> testScenariosForDifferentDeviceId() {
       var deviceId = UUID.randomUUID().toString();
       var device = FeatureFlagTestData.getDevice(null, List.of(deviceId), null);
-      var deviceIdFilter = FeatureFlagTestData.getFilter(device, null, null, null);
+      var deviceIdFilter = FeatureFlagTestData.getFilter(device, null, null);
 
       var searchedDeviceId = UUID.randomUUID().toString();
       var searchDeviceFilter =
           FeatureFlagTestData.getSearchDeviceFilter(searchedDeviceId, null, null);
       var searchFilterWithDevice =
-          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, null, null);
+          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, null);
 
       var featureFlagKeys =
           List.of(
@@ -131,12 +127,12 @@ class PercentageBasedTestScenarios {
       var deviceType = "android";
       var browser = "chrome";
       var device = FeatureFlagTestData.getDevice(deviceType, List.of(deviceId), List.of(browser));
-      var deviceIdFilter = FeatureFlagTestData.getFilter(device, null, null, null);
+      var deviceIdFilter = FeatureFlagTestData.getFilter(device, null, null);
 
       var searchDeviceFilter =
           FeatureFlagTestData.getSearchDeviceFilter(deviceId, deviceType, "mozilla");
       var searchFilterWithDevice =
-          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, null, null);
+          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, null);
 
       var featureFlagKeys =
           List.of(
@@ -158,14 +154,12 @@ class PercentageBasedTestScenarios {
       var device = FeatureFlagTestData.getDevice(deviceType, List.of(deviceId), List.of(browser));
       var location = FeatureFlagTestData.getLocation(List.of("UK", "USA", "INDIA"));
       var mobileApp = FeatureFlagTestData.getMobileApp("1.2.1");
-      var deviceIdFilter =
-          FeatureFlagTestData.getFilter(
-              device, Map.of(BalanceSheet.A_0013, Boolean.TRUE), location, mobileApp);
+      var deviceIdFilter = FeatureFlagTestData.getFilter(device, location, mobileApp);
 
       var searchDeviceFilter =
           FeatureFlagTestData.getSearchDeviceFilter(deviceId, deviceType, browser);
       var searchFilterWithDevice =
-          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, null, "GERMANY", null);
+          FeatureFlagTestData.getSearchFilter(searchDeviceFilter, "GERMANY", null);
 
       var featureFlagKeys =
           List.of(
@@ -179,38 +173,6 @@ class PercentageBasedTestScenarios {
           featureFlagKeys, deviceIdFilter, searchFilterWithDevice, "Different Location");
     }
 
-    static Stream<Arguments> getTestScenariosForDifferentBalanceSheet() {
-      var deviceId = UUID.randomUUID().toString();
-      var deviceType = "android";
-      var browser = "chrome";
-
-      var device = FeatureFlagTestData.getDevice(deviceType, List.of(deviceId), List.of(browser));
-      var location = FeatureFlagTestData.getLocation(List.of("UK", "USA", "INDIA"));
-      var mobileApp = FeatureFlagTestData.getMobileApp("1.2.1");
-      var filter =
-          FeatureFlagTestData.getFilter(
-              device, Map.of(BalanceSheet.A_0013, Boolean.TRUE), location, mobileApp);
-
-      var searchFilterWithDevice =
-          FeatureFlagTestData.getSearchFilter(
-              null,
-              uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.BalanceSheet
-                  .BS_0001,
-              null,
-              null);
-
-      var featureFlagKeys =
-          List.of(
-              UUID.randomUUID().toString(),
-              UUID.randomUUID().toString(),
-              UUID.randomUUID().toString(),
-              UUID.randomUUID().toString(),
-              UUID.randomUUID().toString(),
-              UUID.randomUUID().toString());
-      return createNegativeTestScenarios(
-          featureFlagKeys, filter, searchFilterWithDevice, "Different Balance Sheet");
-    }
-
     static Stream<Arguments> getTestScenariosFoUnSupportedAppVersion() {
       var deviceId = UUID.randomUUID().toString();
       var deviceType = "android";
@@ -219,14 +181,12 @@ class PercentageBasedTestScenarios {
       var device = FeatureFlagTestData.getDevice(deviceType, List.of(deviceId), List.of(browser));
       var location = FeatureFlagTestData.getLocation(List.of("UK", "USA", "INDIA"));
       var mobileApp = FeatureFlagTestData.getMobileApp("1.2.1");
-      var filter =
-          FeatureFlagTestData.getFilter(
-              device, Map.of(BalanceSheet.A_0013, Boolean.TRUE), location, mobileApp);
+      var filter = FeatureFlagTestData.getFilter(device, location, mobileApp);
 
       var mobileAppFilter = new MobileAppFilter().appVersion("1.0.0");
 
       var searchFilterWithDevice =
-          FeatureFlagTestData.getSearchFilter(null, null, null, mobileAppFilter);
+          FeatureFlagTestData.getSearchFilter(null, null, mobileAppFilter);
 
       var featureFlagKeys =
           List.of(

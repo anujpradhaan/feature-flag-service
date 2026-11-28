@@ -5,13 +5,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import uk.co.gojoko.mosaic.featureflag.entity.EnabledFeatureFlagCounter;
 import uk.co.gojoko.mosaic.featureflag.entity.FeatureFlag;
+import uk.co.gojoko.mosaic.featureflag.exception.ConflictException;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagCheckRequest;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagResponse;
 import uk.co.gojoko.mosaic.featureflag.repository.EnabledFeatureFlagCounterRepository;
 import uk.co.gojoko.mosaic.featureflag.repository.FeatureFlagRepository;
 import uk.co.gojoko.mosaic.featureflag.rules.FilterRuleManager;
 import uk.co.gojoko.mosaic.featureflag.types.FeatureType;
-import uk.co.gojoko.mosaic.framework.restcommon.exception.ConflictException;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagCheckRequest;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagResponse;
 
 @Service("TOGGLE")
 @RequiredArgsConstructor

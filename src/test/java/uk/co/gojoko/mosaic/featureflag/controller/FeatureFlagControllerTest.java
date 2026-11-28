@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -42,14 +42,13 @@ import uk.co.gojoko.mosaic.featureflag.repository.FeatureFlagRepository;
 import uk.co.gojoko.mosaic.featureflag.repository.PercentageBasedCounterRepository;
 import uk.co.gojoko.mosaic.featureflag.repository.PercentageBasedRolloutRepository;
 import uk.co.gojoko.mosaic.featureflag.service.FeatureFlagTestData;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.BalanceSheet;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.DeviceFilter;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagCheckRequest;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlagResponse;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureType;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.MobileAppFilter;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.SearchFilter;
-import uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.UpdateFeatureFlagRequest;
+import uk.co.gojoko.mosaic.featureflag.model.DeviceFilter;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagCheckRequest;
+import uk.co.gojoko.mosaic.featureflag.model.FeatureFlagResponse;
+import uk.co.gojoko.mosaic.featureflag.model.MobileAppFilter;
+import uk.co.gojoko.mosaic.featureflag.model.SearchFilter;
+import uk.co.gojoko.mosaic.featureflag.model.UpdateFeatureFlagRequest;
+import uk.co.gojoko.mosaic.featureflag.types.FeatureType;
 
 public class FeatureFlagControllerTest extends IntegrationTest {
 
@@ -152,13 +151,8 @@ public class FeatureFlagControllerTest extends IntegrationTest {
                       FeatureFlagTestData.getDevice("deviceType", List.of("deviceId"), null);
                   var locationFilter = FeatureFlagTestData.getLocation(List.of("United Kingdom"));
                   var mobileFilter = FeatureFlagTestData.getMobileApp("1.5");
-                  var balanceSheetFilter =
-                      Map.of(
-                          uk.co.gojoko.mosaic.framework.mosaiccommon.domain.BalanceSheet.A_0013,
-                          true);
                   Filter filter =
-                      FeatureFlagTestData.getFilter(
-                          deviceFilter, balanceSheetFilter, locationFilter, mobileFilter);
+                      FeatureFlagTestData.getFilter(deviceFilter, locationFilter, mobileFilter);
                   featureFlag.setFilter(filter);
                   return featureFlag;
                 },
@@ -169,7 +163,6 @@ public class FeatureFlagControllerTest extends IntegrationTest {
                           .deviceFilter(
                               new DeviceFilter().deviceType("deviceType").deviceId("deviceId"))
                           .mobileAppFilter(new MobileAppFilter().appVersion("1.5"))
-                          .balanceSheet(BalanceSheet.A_0013)
                           .country("United Kingdom");
                   request.setSearchFilter(searchFilter);
                   return request;
@@ -183,8 +176,8 @@ public class FeatureFlagControllerTest extends IntegrationTest {
   void createFeatureFlags400Scenarios(
       String name,
       Function<
-              uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag,
-              uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag>
+              uk.co.gojoko.mosaic.featureflag.model.FeatureFlag,
+              uk.co.gojoko.mosaic.featureflag.model.FeatureFlag>
           updateCreateFeatureFlagRequest) {
     var createFeatureFlagRequest = FeatureFlagTestData.getCreateFeatureFlag();
     updateCreateFeatureFlagRequest.apply(createFeatureFlagRequest);
@@ -204,8 +197,8 @@ public class FeatureFlagControllerTest extends IntegrationTest {
         Arguments.of(
             "Percentage Based Rollout, percentage set to null",
             (Function<
-                    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag,
-                    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag>)
+                    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag,
+                    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag>)
                 request -> {
                   request.setFeatureType(FeatureType.PERCENTAGE_BASED_ROLLOUT);
                   request.setPercentageValue(null);
@@ -214,8 +207,8 @@ public class FeatureFlagControllerTest extends IntegrationTest {
         Arguments.of(
             "Percentage Based Rollout, lower than minimum value of 0.0",
             (Function<
-                    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag,
-                    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag>)
+                    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag,
+                    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag>)
                 request -> {
                   request.setFeatureType(FeatureType.PERCENTAGE_BASED_ROLLOUT);
                   request.setPercentageValue(BigDecimal.valueOf(-0.01));
@@ -224,8 +217,8 @@ public class FeatureFlagControllerTest extends IntegrationTest {
         Arguments.of(
             "Percentage Based Rollout, higher than max value of 1.0",
             (Function<
-                    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag,
-                    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag>)
+                    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag,
+                    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag>)
                 request -> {
                   request.setFeatureType(FeatureType.PERCENTAGE_BASED_ROLLOUT);
                   request.setPercentageValue(BigDecimal.valueOf(1.0001));
@@ -234,8 +227,8 @@ public class FeatureFlagControllerTest extends IntegrationTest {
         Arguments.of(
             "Feature flag with featureFlagKey already exists",
             (Function<
-                    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag,
-                    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag>)
+                    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag,
+                    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag>)
                 request -> {
                   request.setFeatureType(FeatureType.TOGGLE);
                   request.setFeatureFlagKey("existingKey");
@@ -258,13 +251,11 @@ public class FeatureFlagControllerTest extends IntegrationTest {
             .percentageValue(0.1)
             .build());
 
-    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.Filter apiFilter =
-        new uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.Filter()
-            .balanceSheetMap(null)
+    uk.co.gojoko.mosaic.featureflag.model.Filter apiFilter =
+        new uk.co.gojoko.mosaic.featureflag.model.Filter()
             .devices(
                 List.of(
-                    new uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.Device()
-                        .deviceType("deviceType")));
+                    new uk.co.gojoko.mosaic.featureflag.model.Device().deviceType("deviceType")));
 
     UpdateFeatureFlagRequest updateFeatureFlagRequest =
         new UpdateFeatureFlagRequest()
@@ -278,8 +269,7 @@ public class FeatureFlagControllerTest extends IntegrationTest {
             .filter(apiFilter);
 
     Filter entityFilter =
-        FeatureFlagTestData.getFilter(
-            Device.builder().deviceType("deviceType").build(), null, null, null);
+        FeatureFlagTestData.getFilter(Device.builder().deviceType("deviceType").build(), null, null);
 
     var expectedFeatureFlag =
         featureFlagRequestMapper.mapToApiModel(
@@ -310,10 +300,9 @@ public class FeatureFlagControllerTest extends IntegrationTest {
     var newPercentage =
         percentageBasedRolloutRepository.get(initialFeatureFlag.getFeatureFlagKey()).get();
 
-    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag response =
+    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag response =
         objectMapper.readValue(
-            responseString,
-            uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag.class);
+            responseString, uk.co.gojoko.mosaic.featureflag.model.FeatureFlag.class);
     assertThat(response).usingRecursiveComparison().isEqualTo(expectedFeatureFlag);
     assertThat(newPercentage.getPercentageValue()).isEqualTo(0.5);
   }
@@ -393,10 +382,9 @@ public class FeatureFlagControllerTest extends IntegrationTest {
             .getResponse()
             .getContentAsString();
 
-    uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag response =
+    uk.co.gojoko.mosaic.featureflag.model.FeatureFlag response =
         objectMapper.readValue(
-            responseString,
-            uk.co.gojoko.mosaic.openapi.feature_flag_service.v0.server.models.FeatureFlag.class);
+            responseString, uk.co.gojoko.mosaic.featureflag.model.FeatureFlag.class);
     assertThat(response)
         .usingRecursiveComparison()
         .isEqualTo(featureFlagRequestMapper.mapToApiModel(featureFlag));
