@@ -16,7 +16,7 @@ permissions:
   pull-requests: read
 engine: gemini
 model: gemini-3.8-flash
-max-turns: 10
+max-turns: 100
 concurrency:
   job-discriminator: "${{ github.run_id }}"
 tools:

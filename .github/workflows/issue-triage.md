@@ -9,7 +9,7 @@ permissions:
   issues: read
 engine: gemini
 model: gemini-3.8-flash
-max-turns: 5
+max-turns: 100
 tools:
   github:
     toolsets: [issues]
